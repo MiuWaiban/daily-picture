@@ -137,13 +137,33 @@ def do_compose(date_str):
     update_readme(date_str)
 
 
+def compose_missing():
+    """合成所有「有帧但还没 GIF」的日期（GitHub 定时延迟可能把 23:47 的合成推过午夜，
+    按当天日期算会漏掉昨天；这里按帧目录逐个补，最新一天优先更新 README）。"""
+    base = ROOT / "cloud-anim"
+    dates = sorted((d.name for d in base.iterdir() if d.is_dir()), reverse=True) if base.is_dir() else []
+    done = []
+    for d in dates:
+        frames = sorted((base / d).glob("*.jpg"))
+        if len(frames) >= 2 and not (base / f"{d}.gif").exists():
+            do_compose(d)
+            done.append(d)
+    if not done:
+        # 没有待补的日期时，按今天更新一次 README 说明区
+        do_compose(datetime.datetime.now(CST).strftime("%Y-%m-%d"))
+    return done
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "frame"
     date_str = sys.argv[2] if len(sys.argv) > 2 else datetime.datetime.now(CST).strftime("%Y-%m-%d")
     if mode == "frame":
         do_frame(date_str)
     elif mode == "compose":
-        do_compose(date_str)
+        if len(sys.argv) > 2:
+            do_compose(date_str)
+        else:
+            compose_missing()
     else:
         print("usage: cloud_anim.py frame|compose [YYYY-MM-DD]")
         sys.exit(2)
