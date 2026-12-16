@@ -1,0 +1,50 @@
+name: 天气云图动画
+
+on:
+  schedule:
+    - cron: "47 * * * *"     # 每小时第 47 分钟抓一帧
+    - cron: "47 15 * * *"    # UTC 15:47 = 北京时间 23:47 合成当天动画
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式"
+        type: choice
+        options: [frame, compose]
+        default: frame
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloud-anim
+  cancel-in-progress: false
+
+jobs:
+  anim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: 安装图片处理依赖
+        run: pip install "Pillow>=10,<12"
+      - name: 抓帧或合成动画
+        run: |
+          MODE="${{ inputs.mode }}"
+          if [ "${{ github.event.schedule }}" = "47 15 * * *" ]; then MODE=compose; fi
+          if [ -z "$MODE" ]; then MODE=frame; fi
+          echo "mode=$MODE"
+          python3 cloud_anim.py "$MODE"
+      - name: 提交云图帧与动画
+        run: |
+          git config user.name "MiuWaiban"
+          git config user.email "369695185+MiuWaiban@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "云图动画 $(TZ=Asia/Shanghai date '+%F %H:%M')"
+          for i in 1 2 3; do
+            git push && break
+            git pull --rebase && git push && break
+            sleep 5
+          done
