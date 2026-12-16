@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""每日一图：抓取 NASA 每日天文图与 Bing 每日壁纸，生成当天的归档页并更新 README。
+
+只用标准库。运行后在仓库根目录生成：
+  daily/YYYY/MM/YYYY-MM-DD.md   当天归档页
+  pictures/YYYY-MM-DD-nasa.jpg  NASA 图（视频日则不下载图）
+  pictures/YYYY-MM-DD-bing.jpg  Bing 图
+README 中 <!-- TODAY --> 与 <!-- /TODAY --> 之间替换为当天内容，
+<!-- ARCHIVE --> 与 <!-- /ARCHIVE --> 之间维护归档索引（按日期倒序）。
+"""
+import datetime
+import json
+import os
+import pathlib
+import sys
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent
+UA = {"User-Agent": "Mozilla/5.0 (daily-picture bot)"}
+CST = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def download(url, dest):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    return len(data)
+
+
+def fetch_nasa(today):
+    """返回 dict 或 None。先试官方 API，失败则抓 APOD 页面兜底。"""
+    out = None
+    try:
+        d = get_json("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY")
+        out = {
+            "date": d.get("date", ""),
+            "title": d.get("title", ""),
+            "explanation": (d.get("explanation") or "").strip(),
+            "media_type": d.get("media_type", "image"),
+            "copyright": (d.get("copyright") or "").strip(),
+            "image": None,
+            "page": "https://apod.nasa.gov/apod/ap" + d.get("date", "").replace("-", "")[2:] + ".html",
+            "_url": d.get("url", ""),
+        }
+    except Exception as e:
+        print("NASA API failed, scraping page instead:", e)
+        out = scrape_apod(today)
+    if not out:
+        return None
+    if out["media_type"] == "image" and out.get("_url"):
+        dest = ROOT / "pictures" / f"{today}-nasa.jpg"
+        try:
+            n = download(out["_url"], dest)
+            out["image"] = f"../../pictures/{dest.name}"
+            print(f"NASA image saved {n} bytes")
+        except Exception as e:
+            print("NASA image download failed:", e)
+    elif out.get("_url"):
+        out["video_url"] = out["_url"]
+    return out
+
+
+def scrape_apod(today):
+    """抓 https://apod.nasa.gov/apod/astropix.html（新版 NASA Science 页面）。"""
+    import html as html_mod
+    import re
+    try:
+        req = urllib.request.Request("https://apod.nasa.gov/apod/astropix.html", headers=UA)
+        page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    except Exception as e:
+        print("APOD scrape failed:", e)
+        return None
+    def clean(s):
+        return html_mod.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+    h2s = [clean(x) for x in re.findall(r"<h2[^>]*>(.*?)</h2>", page, re.S)]
+    title = next((t for t in h2s if t and t != "Suggested Searches"), "Astronomy Picture of the Day")
+    explanation = ""
+    for p in re.findall(r"<p[^>]*>(.*?)</p>", page, re.S):
+        t = clean(p)
+        if t.startswith("Explanation:"):
+            explanation = t[len("Explanation:"):].strip()
+            break
+    m = re.search(r'property="og:image" content="([^"]+)"', page)
+    img_url = html_mod.unescape(m.group(1)) if m else ""
+    return {
+        "date": today,
+        "title": title,
+        "explanation": explanation,
+        "media_type": "image" if img_url else "video",
+        "copyright": "",
+        "image": None,
+        "page": "https://apod.nasa.gov/apod/astropix.html",
+        "_url": img_url,
+    }
+
+
+def fetch_bing(today):
+    try:
+        d = get_json("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN")
+        img = d["images"][0]
+    except Exception as e:
+        print("Bing fetch failed:", e)
+        return None
+    urlbase = img.get("urlbase", "")
+    candidates = []
+    if urlbase:
+        candidates.append("https://www.bing.com" + urlbase + "_UHD.jpg")
+    if img.get("url"):
+        candidates.append("https://www.bing.com" + img["url"])
+    dest = ROOT / "pictures" / f"{today}-bing.jpg"
+    saved = None
+    for u in candidates:
+        try:
+            n = download(u, dest)
+            if n > 20000:
+                saved = f"../../pictures/{dest.name}"
+                print(f"Bing image saved {n} bytes from {u}")
+                break
+        except Exception as e:
+            print("Bing candidate failed:", u, e)
+    return {
+        "title": img.get("title", ""),
+        "copyright": img.get("copyright", ""),
+        "image": saved,
+    }
+
+
+def day_page(today, nasa, bing):
+    lines = [f"# {today} 每日一图", ""]
+    if nasa:
+        lines += [f"## NASA 每日天文图 · {nasa['title']}", ""]
+        if nasa["image"]:
+            lines += [f"![{nasa['title']}]({nasa['image']})", ""]
+        elif nasa.get("video_url"):
+            lines += [f"今天 APOD 是视频：[观看]({nasa['video_url']})", ""]
+        if nasa["explanation"]:
+            lines += [nasa["explanation"], ""]
+        meta = f"APOD 日期 {nasa['date']}"
+        if nasa["copyright"]:
+            meta += f" · © {nasa['copyright']}"
+        meta += f" · [原文页面]({nasa['page']})"
+        lines += [meta, ""]
+    if bing:
+        lines += [f"## Bing 每日壁纸 · {bing['title']}", ""]
+        if bing["image"]:
+            lines += [f"![{bing['title']}]({bing['image']})", ""]
+        if bing["copyright"]:
+            lines += [f"© {bing['copyright']}", ""]
+    if not nasa and not bing:
+        lines += ["今天两个图源都抓取失败，明天再试。", ""]
+    return "\n".join(lines)
+
+
+def today_section(today, nasa, bing, page_rel):
+    lines = [f"## 今日 · {today}", ""]
+    if nasa and nasa["image"]:
+        lines += [f"![NASA · {nasa['title']}](pictures/{today}-nasa.jpg)", "",
+                  f"**NASA 每日天文图：{nasa['title']}**", ""]
+    if bing and bing["image"]:
+        lines += [f"![Bing · {bing['title']}](pictures/{today}-bing.jpg)", "",
+                  f"**Bing 每日壁纸：{bing['title']}**", ""]
+    lines += [f"[查看 {today} 完整说明]({page_rel})", ""]
+    return "\n".join(lines)
+
+
+def replace_between(text, start, end, inner):
+    a = text.index(start) + len(start)
+    b = text.index(end)
+    return text[:a] + "\n" + inner + "\n" + text[b:]
+
+
+def main():
+    today = datetime.datetime.now(CST).strftime("%Y-%m-%d")
+    y, m, _ = today.split("-")
+    nasa = fetch_nasa(today)
+    bing = fetch_bing(today)
+    page_rel = f"daily/{y}/{m}/{today}.md"
+    page_path = ROOT / page_rel
+    page_path.parent.mkdir(parents=True, exist_ok=True)
+    page_path.write_text(day_page(today, nasa, bing), encoding="utf-8")
+    print("wrote", page_rel)
+
+    readme_path = ROOT / "README.md"
+    readme = readme_path.read_text(encoding="utf-8")
+    readme = replace_between(readme, "<!-- TODAY -->", "<!-- /TODAY -->",
+                             today_section(today, nasa, bing, page_rel))
+    # 归档索引：重建全部 daily 页链接，倒序
+    pages = sorted(ROOT.glob("daily/*/*/*.md"), reverse=True)
+    idx_lines = []
+    cur_month = None
+    for p in pages:
+        rel = p.relative_to(ROOT).as_posix()
+        date = p.stem
+        month = date[:7]
+        if month != cur_month:
+            idx_lines += [f"### {month}", ""]
+            cur_month = month
+        idx_lines.append(f"- [{date}]({rel})")
+    readme = replace_between(readme, "<!-- ARCHIVE -->", "<!-- /ARCHIVE -->",
+                             "\n".join(idx_lines) + "\n")
+    readme_path.write_text(readme, encoding="utf-8")
+    print("README updated")
+    if not nasa and not bing:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
