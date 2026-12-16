@@ -133,7 +133,36 @@ def fetch_bing(today):
     }
 
 
-def day_page(today, nasa, bing):
+def fetch_cloud(today):
+    """向日葵气象卫星（Himawari-9）真彩色云图，裁中国区。数据源 NICT 公开瓦片。"""
+    try:
+        import io
+        from PIL import Image
+        latest = get_json("https://himawari8.nict.go.jp/img/D531106/latest.json")
+        date = latest["date"]  # UTC，如 2026-12-16 04:50:00
+        y, m, d = date[:4], date[5:7], date[8:10]
+        hhmmss = date[11:13] + date[14:16] + "00"
+        canvas = Image.new("RGB", (2200, 2200))
+        for ty in range(4):
+            for tx in range(4):
+                u = f"https://himawari8.nict.go.jp/img/D531106/4d/550/{y}/{m}/{d}/{hhmmss}_{tx}_{ty}.png"
+                req = urllib.request.Request(u, headers=UA)
+                data = urllib.request.urlopen(req, timeout=30).read()
+                canvas.paste(Image.open(io.BytesIO(data)).convert("RGB"), (tx * 550, ty * 550))
+        crop = canvas.crop((180, 210, 1080, 830)).resize((1200, 827))
+        dest = ROOT / "pictures" / f"{today}-cloud.jpg"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        crop.save(dest, "JPEG", quality=88)
+        cst = (datetime.datetime.strptime(date, "%Y-%m-%d %H:%M:%S")
+               + datetime.timedelta(hours=8)).strftime("%H:%M")
+        print(f"Cloud image saved, satellite time {date} UTC")
+        return {"image": f"../../pictures/{dest.name}", "time_cst": cst, "date_utc": date}
+    except Exception as e:
+        print("Cloud fetch failed:", e)
+        return None
+
+
+def day_page(today, nasa, bing, cloud=None):
     lines = [f"# {today} 每日一图", ""]
     if nasa:
         lines += [f"## NASA 每日天文图 · {nasa['title']}", ""]
@@ -154,12 +183,16 @@ def day_page(today, nasa, bing):
             lines += [f"![{bing['title']}]({bing['image']})", ""]
         if bing["copyright"]:
             lines += [f"© {bing['copyright']}", ""]
-    if not nasa and not bing:
-        lines += ["今天两个图源都抓取失败，明天再试。", ""]
+    if cloud:
+        lines += ["## 每日云图 · 向日葵卫星中国区", ""]
+        lines += [f"![向日葵卫星中国区云图]({cloud['image']})", ""]
+        lines += [f"日本向日葵-9 气象卫星真彩色全圆盘图裁切中国区，拍摄于北京时间 {cloud['time_cst']}（UTC {cloud['date_utc']}）。白色为云与积雪，台风季可看气旋结构。数据源：NICT Himawari 实时影像。", ""]
+    if not nasa and not bing and not cloud:
+        lines += ["今天图源都抓取失败，明天再试。", ""]
     return "\n".join(lines)
 
 
-def today_section(today, nasa, bing, page_rel):
+def today_section(today, nasa, bing, page_rel, cloud=None):
     lines = [f"## 今日 · {today}", ""]
     if nasa and nasa["image"]:
         lines += [f"![NASA · {nasa['title']}](pictures/{today}-nasa.jpg)", "",
@@ -167,6 +200,9 @@ def today_section(today, nasa, bing, page_rel):
     if bing and bing["image"]:
         lines += [f"![Bing · {bing['title']}](pictures/{today}-bing.jpg)", "",
                   f"**Bing 每日壁纸：{bing['title']}**", ""]
+    if cloud and cloud["image"]:
+        lines += [f"![向日葵卫星中国区云图](pictures/{today}-cloud.jpg)", "",
+                  f"**每日云图：向日葵卫星中国区（北京时间 {cloud['time_cst']}）**", ""]
     lines += [f"[查看 {today} 完整说明]({page_rel})", ""]
     return "\n".join(lines)
 
@@ -182,16 +218,17 @@ def main():
     y, m, _ = today.split("-")
     nasa = fetch_nasa(today)
     bing = fetch_bing(today)
+    cloud = fetch_cloud(today)
     page_rel = f"daily/{y}/{m}/{today}.md"
     page_path = ROOT / page_rel
     page_path.parent.mkdir(parents=True, exist_ok=True)
-    page_path.write_text(day_page(today, nasa, bing), encoding="utf-8")
+    page_path.write_text(day_page(today, nasa, bing, cloud), encoding="utf-8")
     print("wrote", page_rel)
 
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8")
     readme = replace_between(readme, "<!-- TODAY -->", "<!-- /TODAY -->",
-                             today_section(today, nasa, bing, page_rel))
+                             today_section(today, nasa, bing, page_rel, cloud))
     # 归档索引：重建全部 daily 页链接，倒序
     pages = sorted(ROOT.glob("daily/*/*/*.md"), reverse=True)
     idx_lines = []
@@ -208,7 +245,7 @@ def main():
                              "\n".join(idx_lines) + "\n")
     readme_path.write_text(readme, encoding="utf-8")
     print("README updated")
-    if not nasa and not bing:
+    if not nasa and not bing and not cloud:
         sys.exit(1)
 
 
