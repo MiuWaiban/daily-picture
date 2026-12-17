@@ -39,7 +39,13 @@ def fetch_nasa(today):
     """返回 dict 或 None。先试官方 API，失败则抓 APOD 页面兜底。"""
     out = None
     try:
-        d = get_json("https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY")
+        d = get_json(
+            "https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=" + today
+        )
+        if d.get("date") != today:
+            raise ValueError(
+                f"APOD API returned date {d.get('date')!r}, expected {today}"
+            )
         out = {
             "date": d.get("date", ""),
             "title": d.get("title", ""),
@@ -48,7 +54,7 @@ def fetch_nasa(today):
             "copyright": (d.get("copyright") or "").strip(),
             "image": None,
             "page": "https://apod.nasa.gov/apod/ap" + d.get("date", "").replace("-", "")[2:] + ".html",
-            "_url": d.get("url", ""),
+            "_url": d.get("hdurl") or d.get("url", ""),
         }
     except Exception as e:
         print("NASA API failed, scraping page instead:", e)
@@ -69,17 +75,34 @@ def fetch_nasa(today):
 
 
 def scrape_apod(today):
-    """抓 https://apod.nasa.gov/apod/astropix.html（新版 NASA Science 页面）。"""
+    """抓指定日期的 APOD 页面（apYYMMDD.html 会跳到当天的 NASA Science 文章）。
+
+    2026-12-17 首跑教训：旧兜底抓 astropix.html 当前页并取 og:image，
+    结果日期错位一天、图还是站点通用图，与标题对不上。现改为：
+    只认页面正文里 cds/apod 路径的原图，并核对页面 Date 与目标日期一致，
+    对不上就返回 None（当天只出 Bing 与云图），绝不把昨天的图写成今天的。
+    """
     import html as html_mod
     import re
+    dated_url = "https://apod.nasa.gov/apod/ap" + today[2:].replace("-", "") + ".html"
     try:
-        req = urllib.request.Request("https://apod.nasa.gov/apod/astropix.html", headers=UA)
+        # apYYMMDD.html 现会跳到 APOD 当前页；靠下面的 Date 核对保证不错位
+        req = urllib.request.Request(dated_url, headers=UA)
         page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
     except Exception as e:
         print("APOD scrape failed:", e)
         return None
     def clean(s):
         return html_mod.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+    text = clean(page)
+    m_date = re.search(r"Date\s*:?\s*([A-Z][a-z]+ \d{1,2}, \d{4})", text)
+    if not m_date:
+        print("APOD scrape: no Date field on page, refusing to guess")
+        return None
+    page_date = datetime.datetime.strptime(m_date.group(1), "%B %d, %Y").strftime("%Y-%m-%d")
+    if page_date != today:
+        print(f"APOD scrape: page date {page_date} != {today}, refusing mismatched page")
+        return None
     h2s = [clean(x) for x in re.findall(r"<h2[^>]*>(.*?)</h2>", page, re.S)]
     title = next((t for t in h2s if t and t != "Suggested Searches"), "Astronomy Picture of the Day")
     explanation = ""
@@ -88,16 +111,32 @@ def scrape_apod(today):
         if t.startswith("Explanation:"):
             explanation = t[len("Explanation:"):].strip()
             break
-    m = re.search(r'property="og:image" content="([^"]+)"', page)
-    img_url = html_mod.unescape(m.group(1)) if m else ""
+    # 只取正文 APOD 原图：cds/apod 路径且落在目标年月目录下，取最大宽度一档。
+    # 不用 og:image——2026-12-17 首跑实锤它是站点通用图（6 月的 eagle.jpg），
+    # 与当天标题对不上；正文里同一张原图会出现多档尺寸，通用图不在当月目录。
+    month_name = datetime.datetime.strptime(today, "%Y-%m-%d").strftime("%B").lower()
+    candidates = []
+    for u in re.findall(
+        r"https://assets\.science\.nasa\.gov/dynamicimage/assets/science/cds/apod/[^\"'\s<>]+",
+        page,
+    ):
+        u = html_mod.unescape(u)
+        if f"/apod/{today[:4]}/{month_name}/" in u:
+            w = re.search(r"[?&]w=(\d+)", u)
+            candidates.append((int(w.group(1)) if w else 0, u))
+    img_url = max(candidates)[1] if candidates else ""
+    if not img_url:
+        print("APOD scrape: no cds/apod image on page (video day or layout change)")
+        return None
+    m_credit = re.search(r"Credit & Copyright\s*:?\s*([^\n|]+?)\s*(?:Authors|Date|$)", text)
     return {
-        "date": today,
+        "date": page_date,
         "title": title,
         "explanation": explanation,
-        "media_type": "image" if img_url else "video",
-        "copyright": "",
+        "media_type": "image",
+        "copyright": m_credit.group(1).strip() if m_credit else "",
         "image": None,
-        "page": "https://apod.nasa.gov/apod/astropix.html",
+        "page": dated_url,
         "_url": img_url,
     }
 
