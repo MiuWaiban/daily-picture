@@ -2,7 +2,9 @@ name: 每日一图
 
 on:
   schedule:
-    - cron: "37 4 * * *"
+    # UTC 06:37 = 北京时间 14:37。APOD 美东午夜（北京时间 13:00）才换日，
+    # 原 12:37 档在换日前、且站点还有更新延迟，2026-12-17 首跑因此错位一天。
+    - cron: "37 6 * * *"
   workflow_dispatch:
 
 permissions:
