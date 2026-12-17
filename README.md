@@ -5,9 +5,9 @@
 <!-- TODAY -->
 ## 今日 · 2026-12-17
 
-![NASA · LBN 777: the Baby Eagle Nebula](pictures/2026-12-17-nasa.jpg)
+![NASA · Geminids Between Winter Walnut Trees](pictures/2026-12-17-nasa.jpg)
 
-**NASA 每日天文图：LBN 777: the Baby Eagle Nebula**
+**NASA 每日天文图：Geminids Between Winter Walnut Trees**
 
 ![Bing · 沿途皆是风景](pictures/2026-12-17-bing.jpg)
 
@@ -15,7 +15,7 @@
 
 ![向日葵卫星中国区云图](pictures/2026-12-17-cloud.jpg)
 
-**每日云图：向日葵卫星中国区（北京时间 12:50）**
+**每日云图：向日葵卫星中国区（北京时间 13:20）**
 
 [查看 2026-12-17 完整说明](daily/2026/12/2026-12-17.md)
 
