@@ -3,21 +3,21 @@
 每天自动收两张图：NASA 每日天文图（APOD）和 Bing 每日壁纸。一天一页，带说明和出处，攒成一本按日期翻的图册。
 
 <!-- TODAY -->
-## 今日 · 2026-12-20
+## 今日 · 2026-12-21
 
-![NASA · Solstice: A Year of California Sunsets](pictures/2026-12-20-nasa.jpg)
+![NASA · NGC 1365: The Great Barred Spiral Galaxy](pictures/2026-12-21-nasa.jpg)
 
-**NASA 每日天文图：Solstice: A Year of California Sunsets**
+**NASA 每日天文图：NGC 1365: The Great Barred Spiral Galaxy**
 
-![Bing · 温暖极夜](pictures/2026-12-20-bing.jpg)
+![Bing · 班夫的美景](pictures/2026-12-21-bing.jpg)
 
-**Bing 每日壁纸：温暖极夜**
+**Bing 每日壁纸：班夫的美景**
 
-![向日葵卫星中国区云图](pictures/2026-12-20-cloud.jpg)
+![向日葵卫星中国区云图](pictures/2026-12-21-cloud.jpg)
 
-**每日云图：向日葵卫星中国区（北京时间 14:50）**
+**每日云图：向日葵卫星中国区（北京时间 15:30）**
 
-[查看 2026-12-20 完整说明](daily/2026/12/2026-12-20.md)
+[查看 2026-12-21 完整说明](daily/2026/12/2026-12-21.md)
 
 <!-- /TODAY -->
 
@@ -26,6 +26,7 @@
 <!-- ARCHIVE -->
 ### 2026-12
 
+- [2026-12-21](daily/2026/12/2026-12-21.md)
 - [2026-12-20](daily/2026/12/2026-12-20.md)
 - [2026-12-19](daily/2026/12/2026-12-19.md)
 - [2026-12-18](daily/2026/12/2026-12-18.md)
