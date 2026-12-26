@@ -3,21 +3,21 @@
 每天自动收两张图：NASA 每日天文图（APOD）和 Bing 每日壁纸。一天一页，带说明和出处，攒成一本按日期翻的图册。
 
 <!-- TODAY -->
-## 今日 · 2026-12-25
+## 今日 · 2026-12-26
 
-![NASA · Star Forming Region S106: The Celestial Snow Angel](pictures/2026-12-25-nasa.jpg)
+![NASA · Starry Night by Jean-François Millet](pictures/2026-12-26-nasa.jpg)
 
-**NASA 每日天文图：Star Forming Region S106: The Celestial Snow Angel**
+**NASA 每日天文图：Starry Night by Jean-François Millet**
 
-![Bing · 节日快乐！](pictures/2026-12-25-bing.jpg)
+![Bing · 去户外透透气](pictures/2026-12-26-bing.jpg)
 
-**Bing 每日壁纸：节日快乐！**
+**Bing 每日壁纸：去户外透透气**
 
-![向日葵卫星中国区云图](pictures/2026-12-25-cloud.jpg)
+![向日葵卫星中国区云图](pictures/2026-12-26-cloud.jpg)
 
-**每日云图：向日葵卫星中国区（北京时间 15:20）**
+**每日云图：向日葵卫星中国区（北京时间 15:10）**
 
-[查看 2026-12-25 完整说明](daily/2026/12/2026-12-25.md)
+[查看 2026-12-26 完整说明](daily/2026/12/2026-12-26.md)
 
 <!-- /TODAY -->
 
@@ -26,6 +26,7 @@
 <!-- ARCHIVE -->
 ### 2026-12
 
+- [2026-12-26](daily/2026/12/2026-12-26.md)
 - [2026-12-25](daily/2026/12/2026-12-25.md)
 - [2026-12-24](daily/2026/12/2026-12-24.md)
 - [2026-12-23](daily/2026/12/2026-12-23.md)
