@@ -3,21 +3,21 @@
 每天自动收两张图：NASA 每日天文图（APOD）和 Bing 每日壁纸。一天一页，带说明和出处，攒成一本按日期翻的图册。
 
 <!-- TODAY -->
-## 今日 · 2026-12-26
+## 今日 · 2026-12-27
 
-![NASA · Starry Night by Jean-François Millet](pictures/2026-12-26-nasa.jpg)
+![NASA · Geminid Meteors over the Mangyu Waterfall](pictures/2026-12-27-nasa.jpg)
 
-**NASA 每日天文图：Starry Night by Jean-François Millet**
+**NASA 每日天文图：Geminid Meteors over the Mangyu Waterfall**
 
-![Bing · 去户外透透气](pictures/2026-12-26-bing.jpg)
+![Bing · 冰山诞生的地方](pictures/2026-12-27-bing.jpg)
 
-**Bing 每日壁纸：去户外透透气**
+**Bing 每日壁纸：冰山诞生的地方**
 
-![向日葵卫星中国区云图](pictures/2026-12-26-cloud.jpg)
+![向日葵卫星中国区云图](pictures/2026-12-27-cloud.jpg)
 
-**每日云图：向日葵卫星中国区（北京时间 15:10）**
+**每日云图：向日葵卫星中国区（北京时间 15:00）**
 
-[查看 2026-12-26 完整说明](daily/2026/12/2026-12-26.md)
+[查看 2026-12-27 完整说明](daily/2026/12/2026-12-27.md)
 
 <!-- /TODAY -->
 
@@ -26,6 +26,7 @@
 <!-- ARCHIVE -->
 ### 2026-12
 
+- [2026-12-27](daily/2026/12/2026-12-27.md)
 - [2026-12-26](daily/2026/12/2026-12-26.md)
 - [2026-12-25](daily/2026/12/2026-12-25.md)
 - [2026-12-24](daily/2026/12/2026-12-24.md)
