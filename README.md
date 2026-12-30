@@ -3,21 +3,21 @@
 每天自动收两张图：NASA 每日天文图（APOD）和 Bing 每日壁纸。一天一页，带说明和出处，攒成一本按日期翻的图册。
 
 <!-- TODAY -->
-## 今日 · 2026-12-29
+## 今日 · 2026-12-30
 
-![NASA · The Rings and Moons of Uranus](pictures/2026-12-29-nasa.jpg)
+![NASA · Geminids Above the Road to a New Year](pictures/2026-12-30-nasa.jpg)
 
-**NASA 每日天文图：The Rings and Moons of Uranus**
+**NASA 每日天文图：Geminids Above the Road to a New Year**
 
-![Bing · 初尝巧克力山](pictures/2026-12-29-bing.jpg)
+![Bing · 云端堡垒](pictures/2026-12-30-bing.jpg)
 
-**Bing 每日壁纸：初尝巧克力山**
+**Bing 每日壁纸：云端堡垒**
 
-![向日葵卫星中国区云图](pictures/2026-12-29-cloud.jpg)
+![向日葵卫星中国区云图](pictures/2026-12-30-cloud.jpg)
 
-**每日云图：向日葵卫星中国区（北京时间 15:30）**
+**每日云图：向日葵卫星中国区（北京时间 15:20）**
 
-[查看 2026-12-29 完整说明](daily/2026/12/2026-12-29.md)
+[查看 2026-12-30 完整说明](daily/2026/12/2026-12-30.md)
 
 <!-- /TODAY -->
 
@@ -26,6 +26,7 @@
 <!-- ARCHIVE -->
 ### 2026-12
 
+- [2026-12-30](daily/2026/12/2026-12-30.md)
 - [2026-12-29](daily/2026/12/2026-12-29.md)
 - [2026-12-28](daily/2026/12/2026-12-28.md)
 - [2026-12-27](daily/2026/12/2026-12-27.md)
