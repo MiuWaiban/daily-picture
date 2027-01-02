@@ -3,17 +3,21 @@
 每天自动收两张图：NASA 每日天文图（APOD）和 Bing 每日壁纸。一天一页，带说明和出处，攒成一本按日期翻的图册。
 
 <!-- TODAY -->
-## 今日 · 2027-01-01
+## 今日 · 2027-01-02
 
-![NASA · An Atlas of the Southern Summer Sky](pictures/2027-01-01-nasa.jpg)
+![NASA · Galaxies in Space](pictures/2027-01-02-nasa.jpg)
 
-**NASA 每日天文图：An Atlas of the Southern Summer Sky**
+**NASA 每日天文图：Galaxies in Space**
 
-![Bing · 新年小憩](pictures/2027-01-01-bing.jpg)
+![Bing · 群峰挺立，湖光映照](pictures/2027-01-02-bing.jpg)
 
-**Bing 每日壁纸：新年小憩**
+**Bing 每日壁纸：群峰挺立，湖光映照**
 
-[查看 2027-01-01 完整说明](daily/2027/01/2027-01-01.md)
+![向日葵卫星中国区云图](pictures/2027-01-02-cloud.jpg)
+
+**每日云图：向日葵卫星中国区（北京时间 15:10）**
+
+[查看 2027-01-02 完整说明](daily/2027/01/2027-01-02.md)
 
 <!-- /TODAY -->
 
@@ -22,6 +26,7 @@
 <!-- ARCHIVE -->
 ### 2027-01
 
+- [2027-01-02](daily/2027/01/2027-01-02.md)
 - [2027-01-01](daily/2027/01/2027-01-01.md)
 ### 2026-12
 
